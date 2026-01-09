@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resources/icon.png</file>
+        <file>resources/example.wav</file>
+    </qresource>
+</RCC>

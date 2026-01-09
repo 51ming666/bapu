@@ -1,0 +1,36 @@
+# C++ objects and libs
+*.obj
+*.lib
+*.dll
+*.exe
+*.iso
+*.exp
+*.suo
+*.pdb
+*.user
+*.ncb
+*.idb
+
+# Qt
+moc_*
+ui_*
+qrc_*
+Makefile*
+debug/
+release/
+build/
+*.bg
+*.bi
+*.bk
+*.bl
+*.bm
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CMakeLists.txt.user
+
+# Python
+__pycache__/
+*.pyc
