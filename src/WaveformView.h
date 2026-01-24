@@ -5,6 +5,7 @@
 #include <QVector>
 #include <QPixmap>
 #include <QImage>
+#include <QElapsedTimer> // Needed for m_dragTimer
 #include "MusicData.h"
 
 class WaveformView : public QAbstractScrollArea
@@ -44,6 +45,7 @@ private:
     void drawWaveform(QPainter &painter);
     void drawNotes(QPainter &painter);
     void drawGrid(QPainter &painter); 
+    void drawTimeRuler(QPainter &painter); // New Ruler
     void updateScrollBars();
 
     // Data
@@ -59,6 +61,13 @@ private:
     QPoint m_selectionStart; // Pixel coordinates
     QRect m_selectionRect;   // Pixel coordinates
     int m_selectedNoteIndex = -1; // Manual Edit
+    
+    // Inertia Scrolling Members
+    QPoint m_lastDragPos;
+    double m_scrollVelocity = 0;
+    QTimer *m_inertiaTimer = nullptr;
+    bool m_isDragging = false;
+    QElapsedTimer m_dragTimer;
     
     // Cached / Optimization
     // Pre-calculated min/max pairs for current zoom level could be here

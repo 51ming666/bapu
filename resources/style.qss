@@ -1,0 +1,311 @@
+/* ============================================================
+   BAPU UI UX PRO MAX - THEME DEFINITION
+   ============================================================
+   Primary:   #6366F1 (Indigo 500)
+   Secondary: #EC4899 (Pink 500)
+   Accent:    #06B6D4 (Cyan 500)
+   Surface:   #1E1E24 (Gunmetal)
+   Bg:        #0F0F13 (Obsidian)
+   Text:      #F8FAFC (Slate 50)
+   ============================================================ */
+
+/* GLOBAL RESET & FONTS */
+* {
+    outline: none;
+    font-family: "Segoe UI", "Inter", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    selection-background-color: #6366F1;
+    selection-color: #ffffff;
+}
+
+/* MAIN WINDOW BACKGROUND */
+QMainWindow {
+    background: qradialgradient(cx:0.5, cy:0, radius: 1, fx:0.5, fy:0,
+        stop:0 #1a1b26, 
+        stop:1 #0F0F13);
+}
+
+QWidget {
+    color: #cbd5e1;
+    background: transparent;
+}
+
+QWidget#CentralWidget {
+    background: transparent;
+}
+
+/* ============================================================
+   GLASS PANELS & CONTAINERS
+   ============================================================ */
+/* Generic Frame with Glass Effect */
+QFrame, QGroupBox {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background-color: rgba(20, 21, 28, 0.4); 
+}
+
+/* Remove border from specific containers if needed */
+QSplitter::handle {
+    background: rgba(255, 255, 255, 0.1);
+    height: 1px;
+}
+
+/* ============================================================
+   MENU BAR - Floating Glass
+   ============================================================ */
+QMenuBar {
+    background-color: rgba(15, 15, 19, 0.9);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 6px 10px;
+    spacing: 5px;
+    color: #e2e8f0;
+}
+
+QMenuBar::item {
+    padding: 6px 16px;
+    background: transparent;
+    border-radius: 6px;
+}
+
+QMenuBar::item:selected {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+QMenuBar::item:pressed {
+    background-color: rgba(99, 102, 241, 0.3);
+    color: #ffffff;
+}
+
+/* MENUS - Dropdown Glass */
+QMenu {
+    background-color: rgba(22, 23, 30, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 8px;
+    selection-background-color: rgba(99, 102, 241, 0.15); /* Indigo tint */
+}
+
+QMenu::item {
+    padding: 8px 24px 8px 12px; /* Extra right for shortcut */
+    border-radius: 6px;
+    margin: 2px 0;
+}
+
+QMenu::item:selected {
+    background-color: #6366F1;
+    color: #ffffff;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 6px 4px;
+}
+
+/* ============================================================
+   TOOLBAR - Modern & Sleek
+   ============================================================ */
+QToolBar {
+    background: rgba(15, 15, 19, 0.8);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 8px 16px;
+    spacing: 10px;
+}
+
+QToolButton {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #e2e8f0;
+    font-weight: 500;
+}
+
+QToolButton:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+QToolButton:pressed {
+    background-color: #6366F1;
+    border: 1px solid #6366F1;
+    color: #ffffff;
+}
+
+/* Group Labels in Toolbar */
+QLabel {
+    color: #94a3b8;
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+/* ============================================================
+   INPUT CONTROLS (SpinBox, ComboBox)
+   ============================================================ */
+QDoubleSpinBox, QSpinBox, QComboBox {
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 5px 10px;
+    color: #f1f5f9;
+    min-height: 20px;
+}
+
+QDoubleSpinBox:hover, QSpinBox:hover, QComboBox:hover {
+    border: 1px solid rgba(99, 102, 241, 0.5); /* Indigo hint */
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+QDoubleSpinBox:focus, QSpinBox:focus, QComboBox:focus {
+    border: 1px solid #6366F1;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* Dropdown Arrow for ComboBox */
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 24px;
+    border-left-width: 0px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    width: 0; 
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #94a3b8;
+    margin-right: 8px;
+}
+
+QComboBox::down-arrow:on { /* shift the arrow when popup is open */
+    top: 1px;
+    left: 1px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1a1b26;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    selection-background-color: #6366F1;
+    selection-color: white;
+    outline: none;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+/* ============================================================
+   PROGRESS BAR - Gradient Neon
+   ============================================================ */
+QProgressBar {
+    border: none;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+QProgressBar::chunk {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #6366F1, stop:1 #EC4899);
+    border-radius: 4px;
+}
+
+/* ============================================================
+   STATUS BAR
+   ============================================================ */
+QStatusBar {
+    background: #0f0f13;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* ============================================================
+   TABLE VIEW (Note List)
+   ============================================================ */
+QTableView {
+    background-color: rgba(20, 21, 28, 0.5);
+    alternate-background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    gridline-color: rgba(255, 255, 255, 0.05);
+    selection-background-color: rgba(99, 102, 241, 0.2);
+    selection-color: #e2e8f0;
+    outline: none;
+}
+
+QHeaderView::section {
+    background-color: rgba(15, 16, 22, 0.9);
+    color: #94a3b8;
+    padding: 8px;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    font-weight: 600;
+}
+
+QTableView::item {
+    padding: 4px;
+    border: none;
+}
+
+QTableView::item:selected {
+    background-color: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 4px;
+}
+
+/* ============================================================
+   SCROLLBARS - Minimalist
+   ============================================================ */
+QScrollBar:vertical {
+    background: transparent;
+    width: 6px;
+    margin: 0px;
+}
+
+QScrollBar::handle:vertical {
+    background: rgba(255, 255, 255, 0.2);
+    min-height: 20px;
+    border-radius: 3px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar:horizontal {
+    background: transparent;
+    height: 6px;
+    margin: 0px;
+}
+
+QScrollBar::handle:horizontal {
+    background: rgba(255, 255, 255, 0.2);
+    min-width: 20px;
+    border-radius: 3px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0px;
+}
+
+/* Corner Widget */
+QAbstractScrollArea::corner {
+    background: transparent;
+}

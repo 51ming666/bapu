@@ -10,6 +10,7 @@
 #include <QToolBar>
 #include <QStatusBar>
 #include <QDoubleSpinBox> // Feature 2
+#include <QComboBox>     // Key/Scale selection
 
 class AudioReader;
 class AnalysisEngine;
@@ -84,6 +85,7 @@ private:
     QDoubleSpinBox *thresholdSpinBox = nullptr; // Pitch Sensitivity
     QDoubleSpinBox *rmsSpinBox = nullptr;       // RMS Threshold
     QDoubleSpinBox *durationSpinBox = nullptr;  // Min Duration
+    QComboBox *keyComboBox = nullptr;           // Key/Scale Selection
     QAction *reanalyzeAction = nullptr;         // Re-run
     
     // Logic state

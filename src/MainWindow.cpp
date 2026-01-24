@@ -70,224 +70,81 @@ MainWindow::~MainWindow()
 
 void MainWindow::setupUi()
 {
-    resize(1200, 800);
-    setWindowTitle(tr("Bapu - 嵌入式音频扒谱助手"));
+    // ═══════════════════════════════════════════════════════════════
+    //  Modern Layout with Professional Spacing
+    // ═══════════════════════════════════════════════════════════════
+    resize(1400, 900);
+    setWindowTitle(tr("Bapu - 专业音频扒谱工具"));
 
     createActions();
     createMenus();
 
-    // Central Widget Setup
+    // ═══════════════════════════════════════════════════════════════
+    //  Central Widget with improved margins
+    // ═══════════════════════════════════════════════════════════════
     QWidget *centralWidget = new QWidget(this);
     centralWidget->setObjectName("CentralWidget");
     QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
-    mainLayout->setContentsMargins(10, 10, 10, 10);
-    mainLayout->setSpacing(10);
-    
+    mainLayout->setContentsMargins(16, 16, 16, 12);  // More breathing room
+    mainLayout->setSpacing(12);                      // Consistent spacing
+
+    // ═══════════════════════════════════════════════════════════════
+    //  Main Vertical Splitter
+    // ═══════════════════════════════════════════════════════════════
     QSplitter *splitter = new QSplitter(Qt::Vertical, centralWidget);
-    splitter->setHandleWidth(2);
-    
-    // Waveform View Container
-    QWidget *waveContainer = new QWidget(splitter);
-    QVBoxLayout *waveLayout = new QVBoxLayout(waveContainer);
-    waveLayout->setContentsMargins(0, 0, 0, 0);
-    QLabel *waveLabel = new QLabel(tr("音频波形"), waveContainer);
-    waveLabel->setStyleSheet("font-weight: bold; color: #aaa; margin-bottom: 5px;");
-    waveLayout->addWidget(waveLabel);
-    
+    splitter->setHandleWidth(1);                      // Thinner, modern divider
+    splitter->setChildrenCollapsible(false);          // Prevent collapse
+
+    // ═══════════════════════════════════════════════════════════════
+    //  Waveform Section
+    // ═══════════════════════════════════════════════════════════════
     m_waveformView = new WaveformView(splitter);
-    m_waveformView->setMinimumHeight(200);
+    m_waveformView->setMinimumHeight(220);            // Slightly larger for better visibility
     splitter->addWidget(m_waveformView);
 
+    // ═══════════════════════════════════════════════════════════════
+    //  Note Table Section
+    // ═══════════════════════════════════════════════════════════════
+    m_noteTableView = new NoteTableView(splitter);
+    splitter->addWidget(m_noteTableView);
 
-
-    // Old connection removed, moved to setup
-    /*
-    connect(m_waveformView, &WaveformView::seekRequested, [this](double seconds) {
-        if (m_player) {
-            m_player->setPosition(static_cast<qint64>(seconds * 1000));
-        }
-    });
-    */
-    
-    // Note Table View Container
-    QWidget *tableContainer = new QWidget(splitter);
-    QVBoxLayout *tableLayout = new QVBoxLayout(tableContainer);
-    tableLayout->setContentsMargins(0, 0, 0, 0);
-    QLabel *tableLabel = new QLabel(tr("识别结果 (双击可修改)"), tableContainer);
-    tableLabel->setStyleSheet("font-weight: bold; color: #aaa; margin-bottom: 5px;");
-    tableLayout->addWidget(tableLabel);
-
-    m_noteTableView = new NoteTableView(tableContainer);
-    tableLayout->addWidget(m_noteTableView);
-    
-    splitter->addWidget(tableContainer);
-
-    splitter->setStretchFactor(0, 1);
-    splitter->setStretchFactor(1, 2);
+    // Splitter ratio - waveform gets 40%, table gets 60%
+    splitter->setStretchFactor(0, 2);
+    splitter->setStretchFactor(1, 3);
 
     mainLayout->addWidget(splitter);
     setCentralWidget(centralWidget);
 
-    // Status Bar
-    statusLabel = new QLabel(tr("就绪"));
-    statusLabel->setStyleSheet("color: #888;");
-    statusBar()->addWidget(statusLabel);
+    // ═══════════════════════════════════════════════════════════════
+    //  Status Bar - Let QSS handle styling
+    // ═══════════════════════════════════════════════════════════════
+    statusLabel = new QLabel(tr("就绪 | 加载音频或选择示例开始"));
+    statusBar()->addWidget(statusLabel, 1);            // Expand to fill space
 }
 
 void MainWindow::applyStyle()
 {
-    // Modern Dark Theme
-// Modern VS Code-like Dark Theme
-    QString qss = R"(
-        QMainWindow {
-            background-color: #1e1e1e;
+    // ═══════════════════════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════════════════
+
+    QFile file(":/style.qss");
+    if (file.open(QFile::ReadOnly)) {
+        QString qss = QLatin1String(file.readAll());
+        this->setStyleSheet(qss);
+        file.close();
+        qDebug() << "Style loaded from resource";
+    } else {
+        // Fallback or attempt to load from local file system for dev
+        QFile localFile("resources/style.qss");
+        if (localFile.open(QFile::ReadOnly)) {
+             QString qss = QLatin1String(localFile.readAll());
+             this->setStyleSheet(qss);
+             localFile.close();
+             qDebug() << "Style loaded from local file";
+        } else {
+             qWarning() << "Failed to load style.qss from resource or local file";
         }
-        QWidget {
-            color: #cccccc;
-            font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-            font-size: 13px;
-        }
-        
-        /* --- ToolBar --- */
-        QToolBar {
-            background-color: #252526;
-            border-bottom: 1px solid #2d2d2d;
-            padding: 6px;
-            spacing: 8px; /* More space between items */
-        }
-        QToolButton {
-            background-color: transparent;
-            border: 1px solid transparent;
-            border-radius: 4px;
-            padding: 6px;
-        }
-        QToolButton:hover {
-            background-color: #3e3e42;
-        }
-        QToolButton:pressed {
-            background-color: #007acc;
-            color: white;
-        }
-        
-        /* --- Inputs (SpinBox, DoubleSpinBox) --- */
-        QSpinBox, QDoubleSpinBox {
-            background-color: #3c3c3c;
-            border: 1px solid #3c3c3c;
-            border-radius: 4px;
-            padding: 4px 8px;
-            color: #cccccc;
-        }
-        QSpinBox:focus, QDoubleSpinBox:focus {
-            border: 1px solid #007acc;
-        }
-        QSpinBox::up-button, QSpinBox::down-button,
-        QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
-            border: none;
-            background: transparent;
-            width: 16px;
-        }
-        QSpinBox::up-button:hover, QSpinBox::down-button:hover {
-            background-color: #4e4e52;
-        }
-        
-        /* --- Labels --- */
-        QLabel {
-            color: #bbbbbb;
-            font-weight: normal;
-        }
-        
-        /* --- Buttons --- */
-        QPushButton {
-            background-color: #0e639c;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 16px;
-            font-weight: 500;
-        }
-        QPushButton:hover {
-            background-color: #1177bb;
-        }
-        QPushButton:pressed {
-            background-color: #0d5789;
-        }
-        
-        /* --- Table View --- */
-        QTableWidget {
-            background-color: #1e1e1e;
-            gridline-color: transparent; /* Remove grid lines */
-            border: none;
-            selection-background-color: #094771;
-            selection-color: white;
-            alternate-background-color: #252526; /* Zebra stripe */
-            outline: none;
-        }
-        QTableWidget::item {
-            padding: 4px;
-            border-bottom: 1px solid #2d2d2d; /* Subtle row separator */
-        }
-        QTableWidget::item:selected {
-            background-color: #37373d;
-            border: none;
-        }
-        QHeaderView::section {
-            background-color: #252526;
-            color: #cccccc;
-            padding: 6px 10px;
-            border: none;
-            border-bottom: 1px solid #3e3e42;
-            font-weight: bold;
-        }
-        
-        /* --- ScrollBars --- */
-        QScrollBar:vertical {
-            border: none;
-            background: #1e1e1e;
-            width: 12px;
-            margin: 0px;
-        }
-        QScrollBar::handle:vertical {
-            background: #424242;
-            min-height: 20px;
-            border-radius: 6px;
-            margin: 2px;
-        }
-        QScrollBar::handle:vertical:hover {
-            background: #4f4f4f;
-        }
-        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-            height: 0px;
-        }
-        QScrollBar:horizontal {
-            border: none;
-            background: #1e1e1e;
-            height: 12px;
-            margin: 0px;
-        }
-        QScrollBar::handle:horizontal {
-            background: #424242;
-            min-width: 20px;
-            border-radius: 6px;
-            margin: 2px;
-        }
-        
-        /* --- Status Bar --- */
-        QStatusBar {
-            background-color: #007acc;
-            color: white;
-        }
-        QProgressBar {
-            border: 1px solid #3e3e42;
-            border-radius: 3px;
-            text-align: center;
-            background-color: #252526;
-        }
-        QProgressBar::chunk {
-            background-color: #007acc;
-            width: 1px;
-        }
-    )";
-    qApp->setStyleSheet(qss);
+    }
 }
 
 void MainWindow::createActions()
@@ -371,6 +228,9 @@ void MainWindow::createActions()
 
 void MainWindow::createMenus()
 {
+    // ═══════════════════════════════════════════════════════════════
+    //  Menu Bar Configuration
+    // ═══════════════════════════════════════════════════════════════
     QMenu *fileMenu = menuBar()->addMenu(tr("文件 (&F)"));
     fileMenu->addAction(openAction);
     fileMenu->addAction(exampleAction);
@@ -378,88 +238,141 @@ void MainWindow::createMenus()
     fileMenu->addSeparator();
     fileMenu->addAction(tr("退出 (&X)"), this, &QWidget::close);
 
-    // --- Toolbar ---
+    // ═══════════════════════════════════════════════════════════════
+    //  Main Toolbar - Professional Audio Software Layout
+    // ═══════════════════════════════════════════════════════════════
     QToolBar *toolbar = addToolBar("Main Toolbar");
     toolbar->setMovable(false);
-    toolbar->setIconSize(QSize(20, 20)); // Smaller icons
-    
+    toolbar->setIconSize(QSize(18, 18));  // Slightly smaller, more refined
+    toolbar->setContentsMargins(0, 4, 8, 4);  // Better padding
+
+    // ─────────────────────────────────────────────────────────────
+    //  File Operations Group
+    // ─────────────────────────────────────────────────────────────
     toolbar->addAction(openAction);
     toolbar->addAction(exampleAction);
     toolbar->addSeparator();
-    
+
+    // ─────────────────────────────────────────────────────────────
+    //  Analysis Parameters Group
+    // ─────────────────────────────────────────────────────────────
     // Threshold Control
-    toolbar->addWidget(new QLabel(tr(" 灵敏度:")));
+    auto *thresholdLabel = new QLabel(tr("灵敏度"));
+    thresholdLabel->setToolTip(tr("音高检测阈值 - 越小越敏感，但可能产生误检"));
+    toolbar->addWidget(thresholdLabel);
     thresholdSpinBox = new QDoubleSpinBox(this);
     thresholdSpinBox->setRange(0.01, 0.5);
     thresholdSpinBox->setSingleStep(0.01);
+    thresholdSpinBox->setDecimals(2);
     thresholdSpinBox->setValue(0.15);
-    thresholdSpinBox->setToolTip(tr("音高检测阈值 (越小越敏感)"));
-    thresholdSpinBox->setFixedWidth(60);
+    thresholdSpinBox->setToolTip(tr("YIN 算法阈值 (推荐 0.15-0.20)"));
+    thresholdSpinBox->setFixedWidth(100);  // Wider for full visibility
     toolbar->addWidget(thresholdSpinBox);
-    
+
     // RMS Control
+    auto *rmsLabel = new QLabel(tr("  响度阈值"));
+    rmsLabel->setToolTip(tr("RMS 能量阈值 - 过滤低音量噪音"));
+    toolbar->addWidget(rmsLabel);
     rmsSpinBox = new QDoubleSpinBox(this);
-    toolbar->addWidget(new QLabel(tr(" 最小响度:")));
     rmsSpinBox->setRange(0.001, 0.1);
     rmsSpinBox->setSingleStep(0.001);
     rmsSpinBox->setDecimals(3);
     rmsSpinBox->setValue(0.005);
-    rmsSpinBox->setToolTip(tr("RMS 能量阈值 (排除噪音)"));
-    rmsSpinBox->setFixedWidth(70);
+    rmsSpinBox->setToolTip(tr("RMS 阈值 (推荐 0.003-0.010)"));
+    rmsSpinBox->setFixedWidth(110);  // Wider for 3 decimal places
     toolbar->addWidget(rmsSpinBox);
 
     // Duration Control
+    auto *durationLabel = new QLabel(tr("  最短时长"));
+    durationLabel->setToolTip(tr("音符最短持续时间 - 过滤瞬态噪音"));
+    toolbar->addWidget(durationLabel);
     durationSpinBox = new QDoubleSpinBox(this);
-    toolbar->addWidget(new QLabel(tr(" 最短时长(s):")));
     durationSpinBox->setRange(0.01, 0.5);
     durationSpinBox->setSingleStep(0.01);
+    durationSpinBox->setDecimals(2);
     durationSpinBox->setValue(0.08);
-    durationSpinBox->setToolTip(tr("音符最短持续时间 (秒)"));
-    durationSpinBox->setFixedWidth(60);
+    durationSpinBox->setToolTip(tr("最短时长秒数 (推荐 0.05-0.10)"));
+    durationSpinBox->setFixedWidth(100);  // Wider for full visibility
     toolbar->addWidget(durationSpinBox);
-    
+
+    // Key/Scale Selection
+    auto *keyLabel = new QLabel(tr("  调性"));
+    keyLabel->setToolTip(tr("调式/音阶设置 - 黑键自动吸附到调内音符"));
+    toolbar->addWidget(keyLabel);
+    keyComboBox = new QComboBox(this);
+    keyComboBox->addItem(tr("半音阶 (通用)"), static_cast<int>(AnalysisEngine::MusicalScale::Chromatic));
+    keyComboBox->addItem(tr("C大调 (白键)"), static_cast<int>(AnalysisEngine::MusicalScale::CMajor));
+    keyComboBox->addItem(tr("G大调 (+F#)"), static_cast<int>(AnalysisEngine::MusicalScale::GMajor));
+    keyComboBox->addItem(tr("五声调式"), static_cast<int>(AnalysisEngine::MusicalScale::Pentatonic));
+    keyComboBox->setCurrentIndex(0);  // 默认半音阶
+    keyComboBox->setToolTip(tr("选择调式，黑键会自动吸附到调内音符（滑音自动合并）"));
+    connect(keyComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+        int scaleValue = keyComboBox->itemData(index).toInt();
+        m_analysisEngine->setMusicalScale(static_cast<AnalysisEngine::MusicalScale>(scaleValue));
+        qDebug() << "Key/Scale changed to:" << keyComboBox->currentText() << "scale:" << scaleValue
+                 << "(Note: Requires re-analysis to apply to new audio)";
+    });
+    toolbar->addWidget(keyComboBox);
+
     // Re-analyze Button
-    QAction *refreshAct = new QAction(style()->standardIcon(QStyle::SP_BrowserReload), tr("重新识别"), this);
+    QAction *refreshAct = new QAction(style()->standardIcon(QStyle::SP_BrowserReload), tr("  重新识别"), this);
+    refreshAct->setToolTip(tr("使用当前参数重新分析音频"));
     connect(refreshAct, &QAction::triggered, this, &MainWindow::runAnalysis);
     toolbar->addAction(refreshAct);
 
     toolbar->addSeparator();
+
+    // ─────────────────────────────────────────────────────────────
+    //  Playback Controls Group
+    // ─────────────────────────────────────────────────────────────
     toolbar->addAction(playAction);
     toolbar->addAction(stopAction);
     toolbar->addSeparator();
-    
-    // BPM Control
-    toolbar->addWidget(new QLabel(tr(" BPM:")));
+
+    // ─────────────────────────────────────────────────────────────
+    //  Tempo & Quantization Group
+    // ─────────────────────────────────────────────────────────────
+    auto *bpmLabel = new QLabel(tr("  BPM"));
+    bpmLabel->setToolTip(tr("节拍 - 用于时值量化和代码生成"));
+    toolbar->addWidget(bpmLabel);
     bpmSpinBox = new QSpinBox(this);
     bpmSpinBox->setRange(40, 240);
     bpmSpinBox->setValue(120);
+    bpmSpinBox->setToolTip(tr("每分钟拍数 (常见值: 60-180)"));
+    bpmSpinBox->setFixedWidth(90);  // Wider for 3-digit BPM values
     toolbar->addWidget(bpmSpinBox);
     toolbar->addAction(quantizeAction);
-    
-    // Actions
+
+    // ─────────────────────────────────────────────────────────────
+    //  Export Actions Group
+    // ─────────────────────────────────────────────────────────────
     toolbar->addSeparator();
     toolbar->addAction(exportAction);
     toolbar->addAction(exportSelAction);
     toolbar->addAction(isolateAction);
-    
-    // --- Status Bar ---
-    statusLabel = new QLabel(tr("Ready."));
+
+    // ═══════════════════════════════════════════════════════════════
+    //  Status Bar & Progress
+    // ═══════════════════════════════════════════════════════════════
     progressBar = new QProgressBar();
     progressBar->setRange(0, 100);
     progressBar->setValue(0);
-    progressBar->setFixedWidth(150);
-    progressBar->setVisible(false); // Hide initially
-    
-    statusBar()->addWidget(statusLabel, 1); // Expand label
-    statusBar()->addWidget(progressBar);    // Fixed width bar
+    progressBar->setFixedWidth(180);
+    progressBar->setVisible(false);
+    progressBar->setTextVisible(true);
+    progressBar->setFormat(" %p%");  // Show percentage
 
-    // --- Connect Analysis Progress ---
+    statusBar()->addWidget(progressBar);  // Progress bar first (right-aligned)
+    statusBar()->addWidget(statusLabel, 1);  // Label fills remaining space
+
+    // ═══════════════════════════════════════════════════════════════
+    //  Analysis Progress Connection
+    // ═══════════════════════════════════════════════════════════════
     connect(m_analysisEngine, &AnalysisEngine::progressChanged, this, [this](int percent){
         progressBar->setVisible(true);
         progressBar->setValue(percent);
     });
-    
-    // Finish signal logic handles hiding it too? Or just stays 100% until next run.
+
     connect(m_analysisEngine, &AnalysisEngine::analysisFinished, this, [this](){
         progressBar->setVisible(false);
     });
